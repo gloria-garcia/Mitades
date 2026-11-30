@@ -370,6 +370,7 @@
   .escena-calles { display: grid; gap: .8rem; }
   .vis--calles svg { max-height: calc(100vh - 404px); min-height: 240px; }
   .vis-capsula { cursor: pointer; }
+  .vis-capsula { pointer-events: none; }
   .vis-capsula .zona-toque { cursor: pointer; }
   .vis-capsula .calle { pointer-events: none; transform-box: view-box; transform-origin: 0 0; transition: transform 700ms var(--curva), filter 700ms ease; }
   .vis-capsula .calle.is-activa { transform: scale(1.06); filter: drop-shadow(0 10px 22px rgba(23, 20, 58, .3)); }
