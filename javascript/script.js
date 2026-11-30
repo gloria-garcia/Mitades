@@ -1419,6 +1419,27 @@
         }))
       ].join('');
     }).join('');
+    cont.insertAdjacentHTML('beforeend', datos.ciudades.map(ci => {
+      const cd = datos.porCiudad[ci.id];
+      const max = cd.maxValor;
+      return `<div class="bloques-movil" aria-hidden="true">
+        <p class="bloques-movil__ciudad"><strong>${ci.nombre}</strong> ${cd.total} fichas · ${ci.jornadas} jornadas</p>
+        <div class="bloques-movil__grilla">${[...cd.calles].reverse().map((c, i) => {
+          const d = cd.res[c.id];
+          const rel = relacionDe(d);
+          return `<article class="tarjeta-bloque">
+            <h5>${c.nombre}</h5>
+            <p class="tarjeta-bloque__var">Actividad urbana</p>
+            ${barraDivergente(d.ap, d.an, max, i * 120)}
+            <small><span class="texto-neg">−${d.an}</span> · <span class="texto-pos">+${d.ap}</span> · ${pct(d.ap, d.an)} +</small>
+            <p class="tarjeta-bloque__var">Seguridad</p>
+            ${barraDivergente(d.sp, d.sn, max, i * 120)}
+            <small><span class="texto-neg">−${d.sn}</span> · <span class="texto-pos">+${d.sp}</span> · ${pct(d.sp, d.sn)} +</small>
+            <div class="relacion relacion--${rel.tipo}" data-esfera="${ci.id}|${c.id}"><b aria-hidden="true">${rel.simbolo}</b><span>${c.relacion}</span></div>
+          </article>`;
+        }).join('')}</div>
+      </div>`;
+    }).join(''));
     $$('[data-esfera]', cont).forEach(el => {
       const [ci, id] = el.dataset.esfera.split('|');
       el.prepend(esferaSuelta(datos.porCiudad[ci].res[id], 44));
@@ -1452,39 +1473,52 @@
   function vistaJornadas(datos) {
     const svg = $('#vis-jornadas');
     if (!svg) return;
+    const movil = matchMedia('(max-width: 767.98px)').matches;
+    const F = movil ? 1.55 : 1;
     const columnas = [];
     datos.ciudades.forEach((ci, k) => {
       datos.porCiudad[ci.id].jornadas.forEach(j => columnas.push({ ...j, ciudad: ci, k }));
     });
     const max = Math.max(...columnas.map(c => Math.max(c.ap + c.sp, c.an + c.sn)));
-    const BASE = 190, ESC = 150 / max, ANCHO = 92, GAP = 40, X0 = 125;
+    const ESC = 150 / max, ANCHO = 92, GAP = 40, X0 = 70, ALTO_FILA = 470;
     const grupo = crear('g', {}, svg);
-    crear('line', { x1: 10, x2: 950, y1: BASE, y2: BASE, stroke: '#fff', 'stroke-width': 3 }, grupo);
-    crear('text', { x: 10, y: BASE - 12, 'font-size': 13, 'font-weight': 700, fill: '#D9622A', texto: 'positivas' }, grupo);
-    crear('text', { x: 10, y: BASE + 24, 'font-size': 13, 'font-weight': 700, fill: COLOR.neg, texto: 'negativas' }, grupo);
     const barras = [];
-    columnas.forEach((c, i) => {
-      const x = X0 + i * ANCHO + c.k * GAP;
-      [['actividad', c.ap, c.an, -14], ['seguridad', c.sp, c.sn, 14]].forEach(([v, p, q, dx]) => {
-        const cx = x + dx;
-        const rp = crear('rect', { x: cx - 11, y: BASE - 2, width: 22, height: 0, rx: 2, fill: COLOR.pos, 'data-alto': p * ESC }, grupo);
-        const rn = crear('rect', { x: cx - 11, y: BASE + 2, width: 22, height: 0, rx: 2, fill: COLOR.neg, 'data-alto': q * ESC }, grupo);
-        crear('text', { x: cx, y: BASE - 8 - p * ESC, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#D9622A', class: 'jornada__cifra', texto: p }, grupo);
-        crear('text', { x: cx, y: BASE + 16 + q * ESC, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: COLOR.neg, class: 'jornada__cifra', texto: q }, grupo);
-        crear('text', { x: cx, y: 355, 'text-anchor': 'middle', 'font-size': 10, fill: COLOR.tinta2, texto: v === 'actividad' ? 'A' : 'S' }, grupo);
-        barras.push({ rp, rn, i });
+    const filas = movil ? datos.ciudades.map((ci, k) => ({ ks: [k], dy: k * ALTO_FILA })) : [{ ks: datos.ciudades.map((ci, k) => k), dy: 0 }];
+    filas.forEach(({ ks, dy }) => {
+      const BASE = 190 + dy;
+      const cols = columnas.filter(c => ks.includes(c.k));
+      const xDe = c => X0 + cols.indexOf(c) * ANCHO + (movil ? 0 : c.k * GAP);
+      const xFin = movil ? xDe(cols[cols.length - 1]) + 46 : 1000;
+      crear('line', { x1: 40, x2: xFin, y1: BASE, y2: BASE, stroke: '#fff', 'stroke-width': 3 }, grupo);
+      crear('text', { x: 40, y: dy + 22, 'font-size': 13 * F, 'font-weight': 700, fill: '#D9622A', texto: 'positivas' }, grupo);
+      crear('text', movil ? { x: xFin, y: dy + 22, 'text-anchor': 'end', 'font-size': 13 * F, 'font-weight': 700, fill: COLOR.neg, texto: 'negativas' } : { x: 40, y: dy + 372, 'font-size': 13, 'font-weight': 700, fill: COLOR.neg, texto: 'negativas' }, grupo);
+      cols.forEach((c, i) => {
+        const x = xDe(c);
+        [['actividad', c.ap, c.an, -14], ['seguridad', c.sp, c.sn, 14]].forEach(([v, p, q, dx]) => {
+          const cx = x + dx;
+          const rp = crear('rect', { x: cx - 11, y: BASE - 2, width: 22, height: 0, rx: 2, fill: COLOR.pos, 'data-alto': p * ESC, 'data-base': BASE }, grupo);
+          const rn = crear('rect', { x: cx - 11, y: BASE + 2, width: 22, height: 0, rx: 2, fill: COLOR.neg, 'data-alto': q * ESC, 'data-base': BASE }, grupo);
+          crear('text', { x: cx, y: BASE - 8 - p * ESC, 'text-anchor': 'middle', 'font-size': 11 * F, 'font-weight': 700, fill: '#D9622A', class: 'jornada__cifra', texto: p }, grupo);
+          crear('text', { x: cx, y: BASE + 12 + 4 * F + q * ESC, 'text-anchor': 'middle', 'font-size': 11 * F, 'font-weight': 700, fill: COLOR.neg, class: 'jornada__cifra', texto: q }, grupo);
+          crear('text', { x: cx, y: dy + 355, 'text-anchor': 'middle', 'font-size': 10 * F, fill: COLOR.tinta2, texto: v === 'actividad' ? 'A' : 'S' }, grupo);
+          barras.push({ rp, rn, i: columnas.indexOf(c) });
+        });
+        crear('text', { x, y: dy + 395, 'text-anchor': 'middle', 'font-size': 13 * F, 'font-weight': 600, fill: COLOR.tinta, texto: c.etiqueta }, grupo);
       });
-      crear('text', { x, y: 395, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: COLOR.tinta, texto: c.etiqueta }, grupo);
+      ks.forEach(k => {
+        const propias = cols.filter(c => c.k === k);
+        const x0 = xDe(propias[0]) - 30, x1 = xDe(propias[propias.length - 1]) + 30;
+        crear('line', { x1: x0, x2: x1, y1: dy + 418, y2: dy + 418, stroke: COLOR.tinta, 'stroke-width': 1.5 }, grupo);
+        crear('text', { x: (x0 + x1) / 2, y: dy + 440 + 4 * (F - 1), 'text-anchor': 'middle', 'font-size': 14 * F, 'font-weight': 700, fill: COLOR.tinta, texto: datos.ciudades[k].nombre }, grupo);
+      });
     });
-    datos.ciudades.forEach((ci, k) => {
-      const cols = columnas.filter(c => c.k === k);
-      const x0 = X0 + columnas.indexOf(cols[0]) * ANCHO + k * GAP - 30, x1 = X0 + columnas.indexOf(cols[cols.length - 1]) * ANCHO + k * GAP + 30;
-      crear('line', { x1: x0, x2: x1, y1: 418, y2: 418, stroke: COLOR.tinta, 'stroke-width': 1.5 }, grupo);
-      crear('text', { x: (x0 + x1) / 2, y: 440, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: COLOR.tinta, texto: ci.nombre }, grupo);
-    });
+    if (movil) {
+      const porFila = Math.max(...datos.ciudades.map((ci, k) => columnas.filter(c => c.k === k).length));
+      svg.setAttribute('viewBox', `0 0 ${X0 + (porFila - 1) * ANCHO + 56} ${filas.length * ALTO_FILA - 10}`);
+    }
     alVer(svg, () => barras.forEach(({ rp, rn, i }) => {
       [rp, rn].forEach((r, k) => {
-        const alto = Number(r.dataset.alto);
+        const alto = Number(r.dataset.alto), BASE = Number(r.dataset.base);
         if (REDUCIR) { r.setAttribute('height', alto); if (!k) r.setAttribute('y', BASE - 2 - alto); return; }
         const t0 = performance.now() + i * 90;
         const paso = ahora => {
@@ -1497,6 +1531,7 @@
       });
     }), .3);
   }
+
 
   /* ---------- cómo leer (camino opcional) ---------- */
 
