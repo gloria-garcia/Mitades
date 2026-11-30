@@ -679,13 +679,20 @@
   .reproductor { border-radius: 18px; padding: .6rem; }
   .reproductor__boton { flex: 1 1 100%; }
   .reproductor__velocidad { flex: 1 1 100%; justify-content: center; }
-  .vis--fichas, .vis--puertos { overflow-x: auto; margin-inline: calc(-1 * var(--margen)); padding-inline: var(--margen); }
-  .vis--fichas svg { min-width: 760px; max-height: none; }
-  .vis--puertos svg { min-width: 760px; max-height: none; }
-  .vis--fichas::after, .vis--puertos::after { content: "desliza para ver más"; display: block; font-size: var(--t-nota); color: var(--tinta-3); margin-top: .3rem; }
-  .vis--calles { overflow-x: auto; margin-inline: calc(-1 * var(--margen)); padding-inline: var(--margen); }
-  .vis--calles svg { max-height: none; min-height: 0; min-width: 680px; }
-  .vis--calles::after { content: "desliza para ver más"; display: block; font-size: var(--t-nota); color: var(--tinta-3); margin-top: .3rem; }
+  .vis--fichas svg, .vis--puertos svg, .vis--calles svg { width: 100%; min-width: 0; min-height: 0; max-height: none; }
+  .escena-calles.tiene-ficha .vis--calles { transform: none; }
+  .portada { gap: .6rem; }
+  .portada .antetitulo { font-size: .68rem; }
+  .portada h1 { font-size: clamp(2.2rem, 11vw, 2.8rem); }
+  .pregunta { font-size: 1.02rem; line-height: 1.4; }
+  .portada__contexto { font-size: .9rem; line-height: 1.5; }
+  .cuadrantes { grid-template-columns: 1fr 1fr; gap: .4rem; margin: .6rem 0; }
+  .cuadrantes [data-cuadrante] { flex-wrap: wrap; gap: .3rem .45rem; padding: .4rem .5rem; border-radius: 10px; font-size: .74rem; }
+  .cuadrantes [data-cuadrante] > span:first-child { width: 1.5rem; height: 1.5rem; font-size: .75rem; border-radius: 6px; flex: none; }
+  .cuadrantes [data-cuadrante] > span:nth-child(2) { flex: 1 1 0; min-width: 0; line-height: 1.2; }
+  .cuadrantes [data-cuadrante] strong { font-size: .8rem; }
+  .cuadrantes [data-cuadrante] em { flex-basis: 100%; margin-left: 0; font-size: .68rem; }
+  .cuadrantes [data-cuadrante]:hover, .cuadrantes [data-cuadrante].is-activo, .cuadrantes [data-cuadrante][aria-pressed="true"] { transform: none; }
   .calles-lectura { grid-template-columns: 1fr; }
   .estado { text-align: left; }
 }

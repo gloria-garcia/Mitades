@@ -1160,9 +1160,10 @@
       svg.classList.toggle('is-reunido', t >= T);
     }
 
+    const MOVIL = matchMedia('(max-width: 767.98px)').matches ? .65 : 1;
     const rep = reproductor($('[data-reproductor]', seccion), {
-      duracion: T,
-      pintar,
+      duracion: T * MOVIL,
+      pintar: t => pintar(t / MOVIL),
       textos: { pista: ['Arrastra la línea para armar el mosaico', 'Arrastra hacia adelante o hacia atrás', 'Arrastra hacia atrás para desarmar el mosaico'], inicio: 'Armar el mosaico', fin: 'Desarmar el mosaico', pausa: 'Detener en esta capa', yendo: 'Deteniendo…', seguir: 'Siguiente capa', vuelta: 1 },
       paradas: [LLEGA / T, ...[0, 1, 2, 3].map(k => (SUBE0 + k * ENTRE + SUBE) / T)],
       alTerminar: dir => {
