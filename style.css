@@ -682,6 +682,10 @@
   .reproductor__velocidad { flex: 1 1 100%; justify-content: center; }
   .vis--fichas svg, .vis--puertos svg, .vis--calles svg { width: 100%; min-width: 0; min-height: 0; max-height: none; }
   .escena-calles.tiene-ficha .vis--calles { transform: none; }
+  .vis-capsula .etiqueta { font-size: 22px; }
+  .vis-capsula .etiqueta--cifra { font-size: 18px; }
+  .vis-capsula .rotulo.is-activa .etiqueta { font-size: 26px; }
+  .vis-capsula .titulo-lado { font-size: 26px; }
   .bloques { overflow: visible; }
   .bloques__ciudad, .bloques__fila { display: none; }
   .bloques-movil { display: block; margin-top: 1.4rem; }

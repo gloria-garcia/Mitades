@@ -3,6 +3,8 @@
 
   const NS = 'http://www.w3.org/2000/svg';
   const REDUCIR = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOVIL = window.matchMedia('(max-width: 767.98px)').matches;
+  const fs = (n, k) => (MOVIL ? Math.round(n * k * 10) / 10 : n);
 
   const COLOR = {
     tinta: '#17143A', tinta2: '#5E5A82', tinta3: '#9A96B8',
@@ -490,6 +492,7 @@
   function vistaCalles(datos) {
     const seccion = $('#calles');
     const svg = $('#vis-calles');
+    if (svg && MOVIL) svg.setAttribute('viewBox', '-600 -350 1200 620');
     if (!seccion || !svg) return;
     const ficha = $('.ficha-calle', seccion);
     const escena = $('.escena-calles', seccion);
@@ -781,7 +784,7 @@
       if (!caja || !cd) return;
       const ancho = svg.getBoundingClientRect().width || 900;
       const alto = svg.getBoundingClientRect().height || 435;
-      const px = Math.min(ancho / 1200, alto / 566);
+      const px = Math.min(ancho / 1200, alto / (MOVIL ? 620 : 566));
       const n = Math.max(1, Math.round(Math.pow(34 / K, 2)));
       const r = K * Math.sqrt(n) * px;
       caja.innerHTML = `<svg viewBox="0 0 ${r + 4} ${2 * r + 4}" width="${r + 4}" height="${2 * r + 4}" aria-hidden="true"><path d="M2 2 A${r} ${r} 0 0 1 2 ${2 * r + 2} Z" fill="rgba(255,255,255,.7)" stroke="${COLOR.tinta2}" stroke-dasharray="3 3"/></svg><span>en ${cd.ciudad.nombre}, esta mitad = ${n} ${n === 1 ? 'ficha' : 'fichas'}</span>`;
@@ -915,8 +918,8 @@
       crear('rect', { x: 0, y: 70, width: 1200, height: BASE_Y - 70, fill: 'url(#zona-pos)' }, fondo);
       crear('rect', { x: 0, y: BASE_Y, width: 1200, height: 205, fill: 'url(#zona-neg)' }, fondo);
       crear('line', { x1: 0, x2: 1200, y1: BASE_Y, y2: BASE_Y, stroke: '#fff', 'stroke-width': 3 }, fondo);
-      crear('text', { x: 8, y: 52, 'font-size': 15, 'font-weight': 700, fill: '#D9622A', texto: 'positivas · prefiero recorrerla' }, fondo);
-      crear('text', { x: 8, y: 508, 'font-size': 15, 'font-weight': 700, fill: COLOR.neg, texto: 'negativas · prefiero evitarla' }, fondo);
+      crear('text', { x: 8, y: 52, 'font-size': fs(15, 1.8), 'font-weight': 700, fill: '#D9622A', texto: 'positivas · prefiero recorrerla' }, fondo);
+      crear('text', { x: 8, y: MOVIL ? 500 : 508, 'font-size': fs(15, 1.8), 'font-weight': 700, fill: COLOR.neg, texto: 'negativas · prefiero evitarla' }, fondo);
       const conteos = crear('g', {}, svg);
       const nombres = crear('g', {}, svg);
       const capaMitades = crear('g', {}, svg);
@@ -928,13 +931,13 @@
         const cx = 150 + i * 300;
         const d = cd.res[c.id];
         crear('line', { x1: cx, x2: cx, y1: 100, y2: 470, stroke: '#fff', 'stroke-width': 1.5, opacity: .8 }, fondo);
-        crear('text', { x: cx, y: 580, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 600, fill: COLOR.tinta, texto: c.nombre }, nombres);
+        crear('text', { x: cx, y: 580, 'text-anchor': 'middle', 'font-size': fs(21, 1.6), 'font-weight': 600, fill: COLOR.tinta, texto: c.nombre }, nombres);
         ['actividad', 'seguridad'].forEach(v => {
           const x = columnaX(i, v);
-          crear('text', { x, y: 545, 'text-anchor': 'middle', 'font-size': 13, fill: COLOR.tinta2, texto: v }, fondo);
+          crear('text', { x, y: MOVIL ? 532 : 545, 'text-anchor': 'middle', 'font-size': fs(13, 1.5), fill: COLOR.tinta2, texto: v }, fondo);
           const p = v === 'actividad' ? d.ap : d.sp, q = v === 'actividad' ? d.an : d.sn;
-          crear('text', { x, y: BASE_Y - 12 - Math.ceil(p / L.POR) * L.CELDA, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#E0603A', texto: `+${p}` }, conteos);
-          crear('text', { x, y: BASE_Y + 26 + Math.ceil(q / L.POR) * L.CELDA, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: COLOR.neg, texto: `−${q}` }, conteos);
+          crear('text', { x, y: BASE_Y - 12 - Math.ceil(p / L.POR) * L.CELDA, 'text-anchor': 'middle', 'font-size': fs(15, 1.6), 'font-weight': 700, fill: '#E0603A', texto: `+${p}` }, conteos);
+          crear('text', { x, y: BASE_Y + 26 + Math.ceil(q / L.POR) * L.CELDA, 'text-anchor': 'middle', 'font-size': fs(15, 1.6), 'font-weight': 700, fill: COLOR.neg, texto: `−${q}` }, conteos);
         });
         const g = crear('g', { transform: `translate(${cx} ${BASE_Y})` }, capaMitades);
         const rA = Math.max(K * Math.sqrt(d.ap + d.an), 12), rS = Math.max(K * Math.sqrt(d.sp + d.sn), 12);
@@ -944,9 +947,9 @@
         dibujarMitad(svg, der, { r: rS, lado: 1, p: d.sp, n: d.sn });
         geo[c.id] = { cx, rA, rS, d, izq, der };
         const rel = relacionDe(d);
-        crear('text', { x: cx, y: 446, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: rel.tipo === 'contradicen' ? '#C2386F' : COLOR.tinta, texto: rel.simbolo }, capaRel);
-        crear('text', { x: cx, y: 472, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: COLOR.tinta, texto: c.relacion }, capaRel);
-        crear('text', { x: cx, y: 494, 'text-anchor': 'middle', 'font-size': 13, fill: COLOR.tinta2, texto: rel.detalle || '' }, capaRel);
+        crear('text', { x: cx, y: 446, 'text-anchor': 'middle', 'font-size': fs(28, 1.4), 'font-weight': 700, fill: rel.tipo === 'contradicen' ? '#C2386F' : COLOR.tinta, texto: rel.simbolo }, capaRel);
+        crear('text', { x: cx, y: 472, 'text-anchor': 'middle', 'font-size': fs(16, 1.2), 'font-weight': 700, fill: COLOR.tinta, texto: c.relacion }, capaRel);
+        crear('text', { x: cx, y: 494, 'text-anchor': 'middle', 'font-size': 13, fill: COLOR.tinta2, texto: MOVIL ? '' : (rel.detalle || '') }, capaRel);
       });
 
       const destino = posicionesFichas(cd, L);
@@ -1066,13 +1069,13 @@
     const ysPar = [222, 334, 446, 558];
     const pares = [];
     ciudades.forEach(({ cd, x }) => {
-      crear('text', { x, y: 128, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: COLOR.tinta, texto: cd.ciudad.nombre }, svg);
-      crear('text', { x, y: 150, 'text-anchor': 'middle', 'font-size': 13, fill: COLOR.tinta2, texto: `${cd.total} fichas · ${cd.ciudad.jornadas} jornadas` }, svg);
+      crear('text', { x, y: 128, 'text-anchor': 'middle', 'font-size': fs(24, 1.3), 'font-weight': 700, fill: COLOR.tinta, texto: cd.ciudad.nombre }, svg);
+      crear('text', { x, y: 150, 'text-anchor': 'middle', 'font-size': 13, fill: COLOR.tinta2, texto: MOVIL ? '' : `${cd.total} fichas · ${cd.ciudad.jornadas} jornadas` }, svg);
       const K = 32 / Math.sqrt(cd.maxLado);
       [...cd.calles].reverse().forEach((c, k) => {
         const g = crear('g', { class: 'par-puerto', transform: `translate(${x} ${ysPar[k]})`, tabindex: 0, role: 'button', 'aria-label': `${c.nombre}, ${cd.ciudad.nombre}: ${c.relacion}` }, svg);
         dibujarPar(svg, g, cd.res[c.id], K, { minimo: 8 });
-        crear('text', { x: 0, y: 54, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, fill: COLOR.tinta, texto: c.nombre }, g);
+        crear('text', { x: 0, y: 54, 'text-anchor': 'middle', 'font-size': fs(14, 1.2), 'font-weight': 600, fill: COLOR.tinta, texto: c.nombre }, g);
         pares.push({ g, ciudad: cd.ciudad.id, banda: c.rango, c, cd });
       });
     });
@@ -1122,10 +1125,10 @@
     const textos = crear('g', { opacity: 0 }, svg);
     const top = CY - R * COS - 4 * H;
     crear('line', { x1: CX, x2: CX, y1: top - 26, y2: CY + R * COS + 44, stroke: COLOR.tinta, 'stroke-opacity': .45, 'stroke-dasharray': '2 5' }, textos);
-    crear('text', { x: CX, y: top - 36, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: COLOR.posRojo, texto: 'actividad urbana' }, textos);
-    crear('text', { x: CX, y: CY + R * COS + 60, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: COLOR.neg, texto: 'seguridad' }, textos);
-    crear('text', { x: CX - 230, y: CY + R * COS + 60, 'text-anchor': 'end', 'font-size': 18, 'font-weight': 700, fill: COLOR.tinta, texto: 'Valparaíso' }, textos);
-    crear('text', { x: CX + 230, y: CY + R * COS + 60, 'font-size': 18, 'font-weight': 700, fill: COLOR.tinta, texto: 'Buenos Aires' }, textos);
+    crear('text', { x: CX, y: top - 36, 'text-anchor': 'middle', 'font-size': fs(16, 1.6), 'font-weight': 700, fill: COLOR.posRojo, texto: 'actividad urbana' }, textos);
+    crear('text', { x: CX, y: CY + R * COS + 60, 'text-anchor': 'middle', 'font-size': fs(16, 1.6), 'font-weight': 700, fill: COLOR.neg, texto: 'seguridad' }, textos);
+    crear('text', { x: CX - 230, y: CY + R * COS + 60, 'text-anchor': 'end', 'font-size': fs(18, 1.6), 'font-weight': 700, fill: COLOR.tinta, texto: 'Valparaíso' }, textos);
+    crear('text', { x: CX + 230, y: CY + R * COS + 60, 'font-size': fs(18, 1.6), 'font-weight': 700, fill: COLOR.tinta, texto: 'Buenos Aires' }, textos);
 
     let alto = 1;
     const LLEGA = 1300, SUBE0 = 1400, SUBE = 600, ENTRE = 340;
@@ -1160,10 +1163,10 @@
       svg.classList.toggle('is-reunido', t >= T);
     }
 
-    const MOVIL = matchMedia('(max-width: 767.98px)').matches ? .65 : 1;
+    const RITMO = MOVIL ? .65 : 1;
     const rep = reproductor($('[data-reproductor]', seccion), {
-      duracion: T * MOVIL,
-      pintar: t => pintar(t / MOVIL),
+      duracion: T * RITMO,
+      pintar: t => pintar(t / RITMO),
       textos: { pista: ['Arrastra la línea para armar el mosaico', 'Arrastra hacia adelante o hacia atrás', 'Arrastra hacia atrás para desarmar el mosaico'], inicio: 'Armar el mosaico', fin: 'Desarmar el mosaico', pausa: 'Detener en esta capa', yendo: 'Deteniendo…', seguir: 'Siguiente capa', vuelta: 1 },
       paradas: [LLEGA / T, ...[0, 1, 2, 3].map(k => (SUBE0 + k * ENTRE + SUBE) / T)],
       alTerminar: dir => {
