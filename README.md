@@ -4,6 +4,8 @@
 
 ![Previsualización de Mitades](docs/preview.gif)
 
+**Ver en línea:** [gloria-garcia.github.io/mitades](https://gloria-garcia.github.io/mitades/)
+
 Mitades es una visualización de datos interactiva que responde a la pregunta:
 
 > ¿Qué coincidencias y contradicciones existen entre las percepciones de actividad urbana y seguridad en las calles portuarias?
